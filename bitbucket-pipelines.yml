@@ -1,0 +1,22 @@
+# This is a sample build configuration for C++ – Make.
+# Check our guides at https://confluence.atlassian.com/x/5Q4SMw for more examples.
+# Only use spaces to indent your .yml configuration.
+# -----
+# You can specify a custom docker image from Docker Hub as your build environment.
+image: ubuntu:devel
+
+pipelines:
+  default:
+    - step:
+        name: "Download dependencies and build"
+        script: 
+          - apt-get update && apt-get install -y tzdata && apt-get install -y build-essential libsdl2-dev libsdl2-image-dev libsdl2-ttf-dev libsdl2-mixer-dev autoconf automake
+          - cd Hannah 
+          - autoreconf --install
+          - ./configure && make clean && make
+          - mkdir hannah_trunk
+          - cp -R hannah resources hannah_trunk
+          - export TARBALLNAME="hannah-$(date +%y-%m-%d)-trunk.tar.gz" && tar cvf $TARBALLNAME hannah_trunk && mv $TARBALLNAME ..
+          - echo $TARBALLNAME
+        artifacts:
+          - hannah-*-trunk.tar.gz
